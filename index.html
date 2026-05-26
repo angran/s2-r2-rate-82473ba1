@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>早鸟 S2 精英联赛 · 大众评审团评分</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+     background:#eef1f5;color:#1f2733;padding-bottom:78px;}
+header{background:#2f5496;color:#fff;padding:16px;}
+header h1{margin:0;font-size:17px;}
+header p{margin:6px 0 0;font-size:12px;opacity:.85;}
+.intro{background:#fff;margin:10px;padding:14px;border-radius:10px;font-size:13px;line-height:1.75;}
+.intro b{color:#2f5496;}
+.namebox{background:#fff;margin:10px;padding:14px;border-radius:10px;}
+.namebox label{font-size:13px;font-weight:600;}
+.namebox input{width:100%;margin-top:8px;padding:11px;font-size:15px;
+     border:1.5px solid #cdd5e0;border-radius:8px;}
+.card{background:#fff;margin:10px;padding:14px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.card.done{border-left:4px solid #46a758;}
+.cheer{background:#fff6d5;margin:16px 10px;padding:20px;border-radius:10px;text-align:center;
+     font-size:16px;font-weight:700;color:#d98000;border:1.5px dashed #e8b923;}
+.nm{font-size:16px;font-weight:700;}
+.nm .sq{color:#9aa5b4;font-weight:500;font-size:13px;margin-right:6px;}
+.badges{margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:6px;}
+.badge{background:#eef1f5;border-radius:6px;padding:3px 8px;font-size:12px;}
+.badge.ai{background:#e7eefb;color:#2f5496;}
+.badge.flag{background:#fdecea;color:#c0392b;}
+.stat{font-size:12px;color:#5a6573;line-height:1.8;margin-top:3px;}
+.opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+.opt{flex:1 1 calc(25% - 7px);min-width:62px;text-align:center;padding:11px 4px;font-size:14px;
+     border:1.5px solid #cdd5e0;border-radius:8px;background:#fff;cursor:pointer;}
+.opt.sel{background:#2f5496;color:#fff;border-color:#2f5496;font-weight:600;}
+.note{width:100%;margin-top:10px;padding:9px;font-size:13px;
+     border:1.5px solid #e0e5ec;border-radius:8px;resize:vertical;font-family:inherit;}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.12);
+     padding:10px 14px;display:flex;align-items:center;gap:12px;}
+.prog{flex:1;font-size:13px;}
+.prog b{color:#2f5496;font-size:15px;}
+.bar button{padding:11px 20px;font-size:15px;font-weight:600;color:#fff;
+     background:#46a758;border:none;border-radius:8px;}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;
+     align-items:center;justify-content:center;padding:20px;z-index:9;}
+.modal.show{display:flex;}
+.box{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:440px;}
+.box h3{margin:0 0 8px;}
+.box p{font-size:13px;margin:0 0 8px;line-height:1.6;}
+.box textarea{width:100%;height:110px;font-size:11px;border:1.5px solid #cdd5e0;
+     border-radius:8px;padding:8px;font-family:monospace;}
+.brow{display:flex;gap:10px;margin-top:10px;}
+.brow button{flex:1;padding:12px;font-size:14px;font-weight:600;border:none;border-radius:8px;}
+.btn-copy{background:#2f5496;color:#fff;}
+.btn-close{background:#eef1f5;color:#333;}
+</style>
+</head>
+<body>
+<header>
+  <h1>早鸟 S2 精英联赛 · 大众评审团评分</h1>
+  <p>共 56 名球员 · 档案生成于 26-05-26 23</p>
+</header>
+<div class="intro">
+  <b>怎么评：</b>给每名球员选一个你认为合适的档位，<b>1 档最强、档位数字越大越弱</b>。
+  拿不准的就选 <b>「不熟悉」</b>，不要乱猜。每张卡下方「说明」可选填理由（状态、伤病、与 AI 差异较大的原因等）。<br>
+  进度<b>自动保存在本机</b>，关掉网页再打开不会丢。<br>
+  全部评完后点底部 <b>生成结果</b>，把生成的那段文本<b>复制、发回评审群</b>即可。
+</div>
+<div class="namebox">
+  <label>你的名字 / 昵称（必填，用于区分评审员）</label>
+  <input id="reviewer" placeholder="请输入你的名字" autocomplete="off">
+</div>
+<div id="list"></div>
+<div class="bar">
+  <div class="prog">已评 <b id="cnt">0</b> / 56</div>
+  <button onclick="genResult()">生成结果</button>
+</div>
+<div class="modal" id="modal">
+  <div class="box">
+    <h3>评分结果</h3>
+    <p id="modaltip"></p>
+    <textarea id="resultText" readonly onclick="this.select()"></textarea>
+    <div class="brow">
+      <button class="btn-copy" onclick="copyResult()">复制</button>
+      <button class="btn-close" onclick="document.getElementById('modal').classList.remove('show')">关闭</button>
+    </div>
+  </div>
+</div>
+<script>
+var PLAYERS = [{"seq": 1, "name": "余震", "nick": "余震", "rank": 2, "ai": null, "score": null, "h": 160, "w": 65, "age": 23, "flag": "明显刷场,建议向1档靠拢", "en": 4, "ee": 0.836, "cn": 0, "ce": null, "ept": 22.4, "erb": 2.3, "eas": 3.7, "est": 1.2, "cpt": null, "crb": null, "cas": null, "cst": null}, {"seq": 2, "name": "朱玉龙", "nick": "朱玉龙", "rank": 2, "ai": "1", "score": 80.1, "h": 178, "w": 79, "age": 32, "flag": "近期补场,建议向高档位靠拢", "en": 1, "ee": 0.572, "cn": 4, "ce": 1.033, "ept": 18, "erb": 7, "eas": 0, "est": 4, "cpt": 34.7, "crb": 14, "cas": 3.9, "cst": 2.5}, {"seq": 3, "name": "zjl", "nick": "zjl", "rank": 2, "ai": "2", "score": 67.3, "h": 175, "w": 75, "age": 31, "flag": "近期补场,建议向高档位靠拢", "en": 3, "ee": 0.737, "cn": 2, "ce": 0.73, "ept": 23.7, "erb": 4.6, "eas": 4.3, "est": 1.3, "cpt": 27.7, "crb": 3, "cas": 4.1, "cst": 0.9}, {"seq": 4, "name": "刘震宇", "nick": "刘震宇", "rank": 2, "ai": "2", "score": 70.3, "h": 190, "w": 84, "age": 26, "flag": "身体突出", "en": 4, "ee": 0.444, "cn": 5, "ce": 1.041, "ept": 31.4, "erb": 13.6, "eas": 3.6, "est": 2, "cpt": 40.9, "crb": 22.2, "cas": 2.1, "cst": 1.4}, {"seq": 5, "name": "林胤龙", "nick": "林胤龙", "rank": 2, "ai": "1-2", "score": 79, "h": 181, "w": 75, "age": 27, "flag": "近期补场,建议向高档位靠拢", "en": 5, "ee": 0.593, "cn": 0, "ce": null, "ept": 22.2, "erb": 7.5, "eas": 8.3, "est": 2.5, "cpt": null, "crb": null, "cas": null, "cst": null}, {"seq": 6, "name": "李德龙", "nick": "李德龙", "rank": 4, "ai": "2-3", "score": 72.9, "h": 180, "w": 80, "age": 30, "flag": "", "en": 2, "ee": 0.739, "cn": 4, "ce": 0.535, "ept": 23.5, "erb": 5.5, "eas": 5, "est": 5, "cpt": 13.7, "crb": 7, "cas": 6.8, "cst": 3.5}, {"seq": 7, "name": "张冯奕驰", "nick": "张冯奕驰", "rank": 2, "ai": "1-2", "score": 79.6, "h": 190, "w": 105, "age": 30, "flag": "近期补场,建议向高档位靠拢,身体突出", "en": 5, "ee": 0.586, "cn": 0, "ce": null, "ept": 17.7, "erb": 14.5, "eas": 3.7, "est": 2.6, "cpt": null, "crb": null, "cas": null, "cst": null}, {"seq": 8, "name": "游阳", "nick": "游阳", "rank": 3, "ai": "3", "score": 71.3, "h": 181, "w": 78, "age": 34, "flag": "", "en": 4, "ee": 0.522, "cn": 2, "ce": 0.759, "ept": 20.6, "erb": 9.3, "eas": 3, "est": 1.2, "cpt": 26.5, "crb": 7.5, "cas": 2.5, "cst": 0.5}, {"seq": 9, "name": "魏运哲", "nick": "魏运哲", "rank": 3, "ai": "2-3", "score": 73.4, "h": 185, "w": 75, "age": 27, "flag": "", "en": 1, "ee": 0.803, "cn": 10, "ce": 0.395, "ept": 23, "erb": 14, "eas": 3, "est": 5, "cpt": 14.1, "crb": 8.7, "cas": 3.8, "cst": 3.9}, {"seq": 10, "name": "谭跃鳞", "nick": "谭跃鳞", "rank": 3, "ai": "2", "score": 75.4, "h": 188, "w": 75, "age": 32, "flag": "", "en": 23, "ee": 0.5, "cn": 1, "ce": 0.651, "ept": 14.5, "erb": 14.4, "eas": 1.9, "est": 3, "cpt": 21, "crb": 16, "cas": 3, "cst": 5}, {"seq": 11, "name": "马嘉麟", "nick": "马嘉麟", "rank": 3, "ai": "3", "score": 70.7, "h": 178, "w": 70, "age": 25, "flag": "", "en": 13, "ee": 0.494, "cn": 25, "ce": 0.655, "ept": 21.2, "erb": 4.2, "eas": 3, "est": 3.1, "cpt": 23.7, "crb": 5.4, "cas": 3.8, "cst": 4.2}, {"seq": 12, "name": "周健", "nick": "周健", "rank": 2, "ai": "2-3", "score": 72.5, "h": 180, "w": 85, "age": 25, "flag": "", "en": 5, "ee": 0.575, "cn": 3, "ce": 0.54, "ept": 25, "erb": 8.6, "eas": 2.1, "est": 0.8, "cpt": 19.6, "crb": 15.4, "cas": 4.2, "cst": 1.4}, {"seq": 13, "name": "顾睿", "nick": "顾睿", "rank": 3, "ai": "2", "score": 76.4, "h": 191, "w": 109, "age": 27, "flag": "身体突出", "en": 13, "ee": 0.481, "cn": 12, "ce": 0.645, "ept": 16.1, "erb": 14.5, "eas": 3.7, "est": 1.4, "cpt": 20.4, "crb": 17.9, "cas": 3.7, "cst": 2.3}, {"seq": 14, "name": "杨雨亭", "nick": "杨雨亭", "rank": 3, "ai": "2-3", "score": 75.6, "h": 171, "w": 66, "age": 31, "flag": "近期补场,建议向高档位靠拢", "en": 3, "ee": 0.332, "cn": 2, "ce": 0.797, "ept": 10.5, "erb": 7.5, "eas": 9.3, "est": 3.7, "cpt": 25, "crb": 7.5, "cas": 6, "cst": 4.5}, {"seq": 15, "name": "李嘉晖", "nick": "李嘉晖", "rank": 4, "ai": "3-4", "score": 66, "h": 183, "w": 90, "age": 30, "flag": "", "en": 24, "ee": 0.412, "cn": 10, "ce": 0.698, "ept": 14.6, "erb": 10.9, "eas": 1.3, "est": 2.3, "cpt": 25.4, "crb": 16.6, "cas": 2.3, "cst": 2.8}, {"seq": 16, "name": "邱令一", "nick": "邱令一", "rank": 4, "ai": "3-4", "score": 65.1, "h": 181, "w": 76, "age": 25, "flag": "", "en": 25, "ee": 0.498, "cn": 38, "ce": 0.571, "ept": 18.7, "erb": 5.8, "eas": 2.2, "est": 2.6, "cpt": 21.9, "crb": 7.8, "cas": 2.2, "cst": 2.6}, {"seq": 17, "name": "陆仁杰", "nick": "陆仁杰", "rank": 4, "ai": "3-4", "score": 65.5, "h": 189, "w": 80, "age": 34, "flag": "", "en": 45, "ee": 0.454, "cn": 4, "ce": 0.59, "ept": 15.1, "erb": 11.4, "eas": 1.8, "est": 0.8, "cpt": 19.8, "crb": 12.8, "cas": 3.1, "cst": 0.3}, {"seq": 18, "name": "刘洪博", "nick": "逆鳞", "rank": 4, "ai": "3", "score": 72.1, "h": 178, "w": 60, "age": 32, "flag": "", "en": 15, "ee": 0.447, "cn": 10, "ce": 0.506, "ept": 11.2, "erb": 9, "eas": 5.5, "est": 3, "cpt": 11.5, "crb": 10.7, "cas": 4.8, "cst": 3.5}, {"seq": 19, "name": "柳创磊", "nick": "柳创磊", "rank": 3, "ai": "2-3", "score": 70.4, "h": 185, "w": 85, "age": 20, "flag": "近期补场,建议向高档位靠拢", "en": 4, "ee": 0.552, "cn": 1, "ce": 0.367, "ept": 23.4, "erb": 12.4, "eas": 3.3, "est": 1.9, "cpt": 20, "crb": 19, "cas": 7, "cst": 0}, {"seq": 20, "name": "刘漫亚", "nick": "刘漫亚", "rank": 4, "ai": "3-4", "score": 66.2, "h": 183, "w": 78, "age": 35, "flag": "", "en": 24, "ee": 0.343, "cn": 41, "ce": 0.603, "ept": 11.4, "erb": 5.7, "eas": 6, "est": 2, "cpt": 23.3, "crb": 7.3, "cas": 4.7, "cst": 2.2}, {"seq": 21, "name": "许家豪", "nick": "许家豪", "rank": 4, "ai": "3-4", "score": 61.6, "h": 180, "w": 90, "age": 30, "flag": "", "en": 8, "ee": 0.336, "cn": 22, "ce": 0.603, "ept": 13.8, "erb": 4.4, "eas": 1.9, "est": 0.9, "cpt": 23.2, "crb": 6.8, "cas": 3.5, "cst": 1.4}, {"seq": 22, "name": "徐超", "nick": "徐超", "rank": 4, "ai": "4-5", "score": 53.8, "h": 178, "w": 78, "age": 43, "flag": "高龄", "en": 4, "ee": 0.434, "cn": 1, "ce": 0.463, "ept": 20.3, "erb": 4.2, "eas": 2.4, "est": 1.3, "cpt": 17, "crb": 2, "cas": 3, "cst": 1}, {"seq": 23, "name": "孙少鹏", "nick": "孙少鹏", "rank": 4, "ai": "3-4", "score": 63.1, "h": 177, "w": 82, "age": 28, "flag": "", "en": 5, "ee": 0.411, "cn": 20, "ce": 0.428, "ept": 13, "erb": 7, "eas": 4, "est": 2, "cpt": 14.4, "crb": 6, "cas": 5.3, "cst": 2.2}, {"seq": 24, "name": "余跃", "nick": "余跃", "rank": 3, "ai": "3", "score": 65, "h": 187, "w": 76, "age": 30, "flag": "", "en": 25, "ee": 0.361, "cn": 8, "ce": 0.484, "ept": 13.7, "erb": 6.1, "eas": 4.2, "est": 3.2, "cpt": 19.1, "crb": 9.4, "cas": 3.7, "cst": 4.6}, {"seq": 25, "name": "周子浩", "nick": "周子浩", "rank": 4, "ai": "4", "score": 54.8, "h": 188, "w": 97, "age": 30, "flag": "近期补场,建议向高档位靠拢,身体突出", "en": 2, "ee": 0.383, "cn": 3, "ce": 0.442, "ept": 13.5, "erb": 12, "eas": 2, "est": 0.5, "cpt": 16.9, "crb": 13, "cas": 0.7, "cst": 1.7}, {"seq": 26, "name": "王迪", "nick": "王迪", "rank": 4, "ai": "3", "score": 69.6, "h": 185, "w": 90, "age": 24, "flag": "", "en": 5, "ee": 0.341, "cn": 10, "ce": 0.465, "ept": 14, "erb": 10.6, "eas": 2.6, "est": 1.8, "cpt": 18.1, "crb": 10.7, "cas": 3, "cst": 2}, {"seq": 27, "name": "孙鹏飞", "nick": "孙鹏飞", "rank": 4, "ai": "3", "score": 60, "h": 188, "w": 107, "age": 30, "flag": "身体突出", "en": 7, "ee": 0.319, "cn": 6, "ce": 0.475, "ept": 14.1, "erb": 10.4, "eas": 0.5, "est": 1.5, "cpt": 17.6, "crb": 14.3, "cas": 1.4, "cst": 0.9}, {"seq": 28, "name": "孙曈", "nick": "孙曈", "rank": 4, "ai": "3", "score": 55.1, "h": 197, "w": 110, "age": 25, "flag": "身体突出", "en": 11, "ee": 0.314, "cn": 1, "ce": 0.48, "ept": 10.6, "erb": 12.4, "eas": 1, "est": 1.2, "cpt": 10, "crb": 16, "cas": 5, "cst": 2}, {"seq": 29, "name": "张浩男", "nick": "张浩男", "rank": 5, "ai": "3", "score": 49.6, "h": 195, "w": 100, "age": 30, "flag": "身体突出,AI建议偏离大", "en": 1, "ee": 0.454, "cn": 4, "ce": 0.302, "ept": 11, "erb": 11, "eas": 1, "est": 3, "cpt": 12, "crb": 17.5, "cas": 1.2, "cst": 1.3}, {"seq": 30, "name": "赵爽", "nick": "赵爽", "rank": 4, "ai": "3-4", "score": 53.3, "h": 185, "w": 100, "age": 31, "flag": "身体突出", "en": 14, "ee": 0.329, "cn": 3, "ce": 0.444, "ept": 14.8, "erb": 12.3, "eas": 1.4, "est": 1, "cpt": 19.6, "crb": 12.9, "cas": 2.6, "cst": 1.2}, {"seq": 31, "name": "庞双双", "nick": "庞双双", "rank": 4, "ai": "3-4", "score": 63.4, "h": 175, "w": 76, "age": 29, "flag": "", "en": 24, "ee": 0.287, "cn": 16, "ce": 0.475, "ept": 8.4, "erb": 7.8, "eas": 5.2, "est": 3, "cpt": 12.6, "crb": 9.2, "cas": 7, "cst": 3.9}, {"seq": 32, "name": "彭梓坤", "nick": "彭梓坤", "rank": 4, "ai": "4", "score": 56.1, "h": 185, "w": 93, "age": 29, "flag": "", "en": 3, "ee": 0.318, "cn": 21, "ce": 0.434, "ept": 13.7, "erb": 12.9, "eas": 1.3, "est": 0.3, "cpt": 15.8, "crb": 13, "cas": 1.7, "cst": 1.5}, {"seq": 33, "name": "张少卿", "nick": "张少卿", "rank": 4, "ai": "4-5", "score": 54.2, "h": 180, "w": 83, "age": 29, "flag": "", "en": 4, "ee": 0.327, "cn": 4, "ce": 0.418, "ept": 9.4, "erb": 8.6, "eas": 1, "est": 0.7, "cpt": 17.6, "crb": 11.9, "cas": 3.1, "cst": 2.1}, {"seq": 34, "name": "王维", "nick": "王维", "rank": 4, "ai": "4-5", "score": 51.6, "h": 179, "w": 80, "age": 33, "flag": "缺竞技样本", "en": 0, "ee": null, "cn": 8, "ce": 0.402, "ept": null, "erb": null, "eas": null, "est": null, "cpt": 14.4, "crb": 8.3, "cas": 2.5, "cst": 1.3}, {"seq": 35, "name": "冯佳峰", "nick": "冯佳峰", "rank": 5, "ai": "4", "score": 64.2, "h": 183, "w": 76, "age": 31, "flag": "缺竞技样本", "en": 0, "ee": null, "cn": 5, "ce": 0.4, "ept": null, "erb": null, "eas": null, "est": null, "cpt": 10.9, "crb": 9.4, "cas": 4.8, "cst": 3.6}, {"seq": 36, "name": "刘杰", "nick": "刘杰", "rank": 4, "ai": "3-4", "score": 71, "h": 192, "w": 83, "age": 39, "flag": "身体突出", "en": 3, "ee": 0.262, "cn": 19, "ce": 0.476, "ept": 8.6, "erb": 11.8, "eas": 4.4, "est": 2.4, "cpt": 15.8, "crb": 14.8, "cas": 8, "cst": 2.5}, {"seq": 37, "name": "范秋石", "nick": "范秋石", "rank": 5, "ai": "4", "score": 62.4, "h": 176, "w": 70, "age": 37, "flag": "", "en": 1, "ee": 0.412, "cn": 4, "ce": 0.28, "ept": 14, "erb": 22, "eas": 5, "est": 0, "cpt": 6.5, "crb": 13.8, "cas": 1.5, "cst": 2}, {"seq": 38, "name": "周志伟", "nick": "周志伟", "rank": 4, "ai": "4-5", "score": 56.4, "h": 178, "w": 74, "age": 26, "flag": "", "en": 24, "ee": 0.266, "cn": 19, "ce": 0.452, "ept": 10.7, "erb": 6.5, "eas": 1.8, "est": 1.8, "cpt": 15.7, "crb": 7.1, "cas": 2.6, "cst": 3.5}, {"seq": 39, "name": "关锦康", "nick": "关锦康", "rank": 5, "ai": "4", "score": 60, "h": 175, "w": 70, "age": 33, "flag": "", "en": 24, "ee": 0.311, "cn": 38, "ce": 0.377, "ept": 8.4, "erb": 7.9, "eas": 3.9, "est": 2.4, "cpt": 10.3, "crb": 6.9, "cas": 4.3, "cst": 2}, {"seq": 40, "name": "华艺轩", "nick": "华艺轩", "rank": 5, "ai": "4-5", "score": 52.7, "h": 183, "w": 80, "age": 29, "flag": "近期补场,建议向高档位靠拢", "en": 2, "ee": 0.28, "cn": 3, "ce": 0.411, "ept": 13, "erb": 5, "eas": 4.5, "est": 2, "cpt": 12.7, "crb": 10, "cas": 4, "cst": 2.3}, {"seq": 41, "name": "马骏", "nick": "马骏", "rank": 4, "ai": "4-5", "score": 53.3, "h": 175, "w": 75, "age": 40, "flag": "高龄", "en": 26, "ee": 0.256, "cn": 66, "ce": 0.411, "ept": 9.5, "erb": 4.7, "eas": 3.8, "est": 1.2, "cpt": 16.9, "crb": 5.5, "cas": 3.8, "cst": 2}, {"seq": 42, "name": "夏博宇", "nick": "夏博宇", "rank": 4, "ai": "4-5", "score": 55.5, "h": 183, "w": 75, "age": 30, "flag": "", "en": 28, "ee": 0.282, "cn": 7, "ce": 0.369, "ept": 9.7, "erb": 4.9, "eas": 5.5, "est": 3.6, "cpt": 12.1, "crb": 7.8, "cas": 3.8, "cst": 3.5}, {"seq": 43, "name": "于卓弘", "nick": "于卓弘", "rank": 5, "ai": "4-5", "score": 54.6, "h": 182, "w": 75, "age": 34, "flag": "", "en": 4, "ee": 0.272, "cn": 14, "ce": 0.38, "ept": 8.1, "erb": 11.8, "eas": 1.7, "est": 1.5, "cpt": 12.1, "crb": 12.9, "cas": 1.7, "cst": 1.9}, {"seq": 44, "name": "宋建恒", "nick": "宋建恒", "rank": 4, "ai": "4-5", "score": 53.3, "h": 184, "w": 75, "age": 27, "flag": "", "en": 4, "ee": 0.272, "cn": 1, "ce": 0.34, "ept": 10.1, "erb": 10.5, "eas": 1.9, "est": 1, "cpt": 13, "crb": 14, "cas": 2, "cst": 2}, {"seq": 45, "name": "吴宇轩", "nick": "吴宇轩", "rank": 4, "ai": "5", "score": 45.8, "h": 183, "w": 75, "age": 21, "flag": "", "en": 47, "ee": 0.229, "cn": 38, "ce": 0.393, "ept": 8.4, "erb": 6.7, "eas": 1.8, "est": 1.3, "cpt": 15.6, "crb": 8.8, "cas": 2.5, "cst": 1.6}, {"seq": 46, "name": "张展", "nick": "张展", "rank": 5, "ai": "4", "score": 57, "h": 178, "w": 87, "age": 31, "flag": "", "en": 20, "ee": 0.269, "cn": 48, "ce": 0.321, "ept": 7.4, "erb": 7.7, "eas": 3.2, "est": 2.4, "cpt": 9.1, "crb": 12.2, "cas": 4.5, "cst": 2.2}, {"seq": 47, "name": "潘昊天", "nick": "潘昊天", "rank": 5, "ai": "4-5", "score": 54.5, "h": 179, "w": 79, "age": 30, "flag": "", "en": 8, "ee": 0.246, "cn": 54, "ce": 0.286, "ept": 6.7, "erb": 9.6, "eas": 1.2, "est": 1.7, "cpt": 9.8, "crb": 11.5, "cas": 2, "cst": 2}, {"seq": 48, "name": "何东亮", "nick": "何东亮", "rank": 5, "ai": "5", "score": 48.3, "h": 176, "w": 62, "age": 28, "flag": "缺竞技样本", "en": 0, "ee": null, "cn": 20, "ce": 0.287, "ept": null, "erb": null, "eas": null, "est": null, "cpt": 10.8, "crb": 9.7, "cas": 1.8, "cst": 1.6}, {"seq": 49, "name": "胡帅治军", "nick": "胡帅治军", "rank": 4, "ai": "4", "score": 56.7, "h": 178, "w": 87, "age": 33, "flag": "", "en": 4, "ee": 0.11, "cn": 19, "ce": 0.384, "ept": 6.8, "erb": 7.5, "eas": 1.5, "est": 0.8, "cpt": 13.7, "crb": 8.5, "cas": 4.2, "cst": 2.7}, {"seq": 50, "name": "李想", "nick": "李想", "rank": 5, "ai": "5", "score": 48.6, "h": 179, "w": 83, "age": 33, "flag": "", "en": 27, "ee": 0.203, "cn": 93, "ce": 0.267, "ept": 5.2, "erb": 9, "eas": 1.6, "est": 1.7, "cpt": 7.6, "crb": 11.4, "cas": 2.3, "cst": 1.9}, {"seq": 51, "name": "赵泽宇", "nick": "赵泽宇", "rank": 5, "ai": "5-6", "score": 44.5, "h": 180, "w": 85, "age": 34, "flag": "", "en": 16, "ee": 0.212, "cn": 54, "ce": 0.256, "ept": 4.2, "erb": 6.6, "eas": 7.1, "est": 2.6, "cpt": 6.6, "crb": 7.6, "cas": 7.3, "cst": 1.6}, {"seq": 52, "name": "孙泽峰", "nick": "孙泽峰", "rank": 5, "ai": "6", "score": 29.4, "h": 183, "w": 78, "age": 27, "flag": "近期补场,建议向高档位靠拢", "en": 2, "ee": 0.302, "cn": 3, "ce": 0.13, "ept": 9, "erb": 6, "eas": 2.5, "est": 3, "cpt": 4.3, "crb": 12.3, "cas": 1, "cst": 3.7}, {"seq": 53, "name": "黄海鑫", "nick": "黄海鑫", "rank": 6, "ai": "5-6", "score": 38.1, "h": 177, "w": 103, "age": 32, "flag": "身体突出", "en": 1, "ee": 0.175, "cn": 14, "ce": 0.25, "ept": 5, "erb": 11, "eas": 3, "est": 1, "cpt": 9.2, "crb": 6.3, "cas": 2.3, "cst": 1.5}, {"seq": 54, "name": "刘昀坤", "nick": "刘昀坤", "rank": 6, "ai": "5-6", "score": 35.4, "h": 181, "w": 85, "age": 29, "flag": "", "en": 22, "ee": 0.189, "cn": 11, "ce": 0.193, "ept": 7.7, "erb": 7, "eas": 1.6, "est": 1.8, "cpt": 10.1, "crb": 7.8, "cas": 1.9, "cst": 1.3}, {"seq": 55, "name": "刘文涛", "nick": "刘文涛", "rank": 4, "ai": "4-5", "score": 40, "h": 189, "w": 94, "age": 30, "flag": "近期补场,建议向高档位靠拢", "en": 4, "ee": 0.147, "cn": 1, "ce": 0.237, "ept": 3, "erb": 12, "eas": 1.5, "est": 1.5, "cpt": 4, "crb": 17, "cas": 4, "cst": 0}, {"seq": 56, "name": "曲家周", "nick": "曲家周", "rank": 5, "ai": "5", "score": 47.3, "h": 178, "w": 68, "age": 26, "flag": "", "en": 1, "ee": 0.077, "cn": 17, "ce": 0.287, "ept": 4, "erb": 5, "eas": 0, "est": 1, "cpt": 9.2, "crb": 9.9, "cas": 2, "cst": 2.1}];
+var OPTS = [["1","1档"],["2","2档"],["3","3档"],["4","4档"],["5","5档及以下"],["不熟悉","不熟悉"],["其他","其他"]];
+var LSKEY = "znpd_s2_review";
+var state = {reviewer:"", scores:{}, notes:{}};
+try{ var s=JSON.parse(localStorage.getItem(LSKEY)); if(s){ state.reviewer=s.reviewer||""; state.scores=s.scores||{}; state.notes=s.notes||{}; } }catch(e){}
+
+function save(){ try{ localStorage.setItem(LSKEY, JSON.stringify(state)); }catch(e){} }
+function fmt(v){ return (v===null||v===undefined||v==="")?"—":v; }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function ageHTML(a){
+  if(a===null||a===undefined||a==="") return "—";
+  if(a>=40) return '<b style="color:#c0392b">'+a+'</b>';
+  if(a>=35) return '<span style="color:#e07b00">'+a+'</span>';
+  return ""+a;
+}
+
+function render(){
+  document.getElementById("reviewer").value = state.reviewer||"";
+  var html="";
+  for(var i=0;i<PLAYERS.length;i++){
+    if(PLAYERS.length>20 && i===PLAYERS.length-20){
+      html+='<div class="cheer">加油，就快完成了！只剩最后 20 名</div>';
+    }
+    var p=PLAYERS[i], sel=state.scores[p.seq];
+    var badges='<span class="badge">现档 '+fmt(p.rank)+'</span>'
+      +'<span class="badge ai">'+(p.ai?('AI建议 '+p.ai+'档'):'AI建议 无')+'</span>'
+      +'<span class="badge">综合分 '+fmt(p.score)+'</span>';
+    if(p.flag) badges+='<span class="badge flag">'+esc(p.flag)+'</span>';
+    var opts="";
+    for(var j=0;j<OPTS.length;j++){
+      opts+='<div class="opt'+(sel===OPTS[j][0]?" sel":"")+'" onclick="pick('+p.seq+',\''+OPTS[j][0]+'\')">'+OPTS[j][1]+'</div>';
+    }
+    var title=esc(p.name)+((p.nick&&p.nick!==p.name)?("（"+esc(p.nick)+"）"):"");
+    html+='<div class="card'+(sel?" done":"")+'" id="c'+p.seq+'">'
+      +'<div class="nm"><span class="sq">'+p.seq+'</span>'+title+'</div>'
+      +'<div class="badges">'+badges+'</div>'
+      +'<div class="stat">身高 '+fmt(p.h)+' / 体重 '+fmt(p.w)+' / 年龄 '+ageHTML(p.age)+'</div>'
+      +'<div class="stat">竞技 '+fmt(p.en)+' 场·效率 '+fmt(p.ee)
+        +'：得分 '+fmt(p.ept)+' / 篮板 '+fmt(p.erb)+' / 助攻 '+fmt(p.eas)+' / 抢断 '+fmt(p.est)+'</div>'
+      +'<div class="stat">常规 '+fmt(p.cn)+' 场·效率 '+fmt(p.ce)
+        +'：得分 '+fmt(p.cpt)+' / 篮板 '+fmt(p.crb)+' / 助攻 '+fmt(p.cas)+' / 抢断 '+fmt(p.cst)+'</div>'
+      +'<div class="opts">'+opts+'</div>'
+      +'<textarea class="note" placeholder="说明（选填）：状态、伤病、与 AI 差异较大的原因…" '
+        +'oninput="setNote('+p.seq+',this.value)">'+esc(state.notes[p.seq]||"")+'</textarea>'
+      +'</div>';
+  }
+  document.getElementById("list").innerHTML=html;
+  updateCnt();
+}
+function pick(seq,val){
+  if(state.scores[seq]===val){ delete state.scores[seq]; }
+  else{ state.scores[seq]=val; }
+  save();
+  var sel=state.scores[seq];
+  var card=document.getElementById("c"+seq);
+  card.className="card"+(sel?" done":"");
+  var os=card.querySelectorAll(".opt");
+  for(var j=0;j<os.length;j++){ os[j].className="opt"+(sel===OPTS[j][0]?" sel":""); }
+  updateCnt();
+}
+function setNote(seq,val){
+  if(val&&val.trim()){ state.notes[seq]=val; } else { delete state.notes[seq]; }
+  save();
+}
+function updateCnt(){
+  var n=0; for(var k in state.scores){ if(state.scores.hasOwnProperty(k)) n++; }
+  document.getElementById("cnt").textContent=n;
+}
+document.getElementById("reviewer").addEventListener("input",function(){ state.reviewer=this.value; save(); });
+
+function utf8b64(str){
+  var bytes=new TextEncoder().encode(str), bin="";
+  for(var i=0;i<bytes.length;i++){ bin+=String.fromCharCode(bytes[i]); }
+  return btoa(bin);
+}
+function genResult(){
+  var name=(state.reviewer||"").trim();
+  if(!name){ alert("请先在顶部填写你的名字"); window.scrollTo(0,0); return; }
+  var n=0; for(var k in state.scores){ if(state.scores.hasOwnProperty(k)) n++; }
+  var payload={r:name,t:Date.now(),s:state.scores,n:state.notes};
+  document.getElementById("resultText").value="ZP1:"+utf8b64(JSON.stringify(payload));
+  var tip="已评 "+n+" / "+PLAYERS.length+" 名。";
+  if(n<PLAYERS.length){ tip+="还有 "+(PLAYERS.length-n)+" 名未评，可继续评或直接提交。"; }
+  tip+="请点「复制」后把这段文本发回评审群。";
+  document.getElementById("modaltip").textContent=tip;
+  document.getElementById("modal").classList.add("show");
+}
+function copyResult(){
+  var ta=document.getElementById("resultText");
+  ta.select();
+  function ok(){ alert("已复制，请粘贴发回评审群"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(ok,function(){ document.execCommand("copy"); ok(); });
+  }else{ document.execCommand("copy"); ok(); }
+}
+render();
+</script>
+</body>
+</html>
